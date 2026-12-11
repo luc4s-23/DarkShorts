@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "GameplayAnalysis",
+  "type": "object",
+  "required": [
+    "video",
+    "duration_seconds",
+    "moments"
+  ],
+  "properties": {
+    "video": {
+      "type": "string"
+    },
+    "duration_seconds": {
+      "type": "number",
+      "minimum": 0
+    },
+    "moments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "start_seconds",
+          "end_seconds",
+          "description",
+          "confidence",
+          "requires_human_review"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "start_seconds": {
+            "type": "number",
+            "minimum": 0
+          },
+          "end_seconds": {
+            "type": "number",
+            "minimum": 0
+          },
+          "category": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "evidence_frames": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "requires_human_review": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  }
+}

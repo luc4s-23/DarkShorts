@@ -1,0 +1,15 @@
+{
+  "channel_name": "Meu Canal Fortnite",
+  "language": "pt-BR",
+  "target_platform": "youtube_shorts",
+  "aspect_ratio": "9:16",
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "preferred_duration_seconds": {
+    "min": 20,
+    "max": 50
+  },
+  "voice_style": "português brasileiro, natural e dinâmico",
+  "require_human_approval": true
+}

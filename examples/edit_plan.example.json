@@ -1,0 +1,23 @@
+{
+  "title": "Exemplo de Short",
+  "source": "../../input/gameplays/minha_partida.mp4",
+  "output": "short_exemplo.mp4",
+  "segments": [
+    {
+      "start": 12.0,
+      "end": 17.5,
+      "note": "Gancho - substituir pelos tempos reais"
+    },
+    {
+      "start": 45.0,
+      "end": 53.0,
+      "note": "Desenvolvimento - substituir pelos tempos reais"
+    },
+    {
+      "start": 121.0,
+      "end": 128.0,
+      "note": "Conclusão - substituir pelos tempos reais"
+    }
+  ],
+  "narration": null
+}

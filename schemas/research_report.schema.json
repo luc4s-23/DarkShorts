@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ResearchReport",
+  "type": "object",
+  "required": [
+    "generated_at",
+    "items"
+  ],
+  "properties": {
+    "generated_at": {
+      "type": "string"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "topic",
+          "claim",
+          "source_url",
+          "source_type",
+          "checked_at",
+          "status"
+        ],
+        "properties": {
+          "topic": {
+            "type": "string"
+          },
+          "claim": {
+            "type": "string"
+          },
+          "source_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "published_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "checked_at": {
+            "type": "string"
+          },
+          "source_type": {
+            "enum": [
+              "official",
+              "journalism",
+              "community",
+              "rumor",
+              "opinion"
+            ]
+          },
+          "status": {
+            "enum": [
+              "confirmed",
+              "unconfirmed",
+              "outdated",
+              "disputed"
+            ]
+          },
+          "short_idea": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

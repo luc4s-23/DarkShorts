@@ -1,0 +1,18 @@
+{
+  "version": "0.3.1",
+  "video": "clip_001__sequencia__02m07s-02m44s__hibrido__9x16__editorial.mp4",
+  "status": "completed",
+  "final_manifests": [
+    "D:\\Softwares\\Shorts\\fortnite-dark-channel-mvp\\fortnite-dark-channel\\workspace\\analysis\\Fortnite 2026.12.08 - 01.49.14.05\\run_20261210_025120\\clips\\2026-12-10_18-10-38_463634__clipes_v1.2\\revisoes\\2026-12-10_19-34-16_909939__revisao_v0.3.1\\edicoes\\2026-12-10_19-35-23_062008__editor_v1.1\\finalizados\\2026-12-10_19-35-54_779201__composer_v1.0\\final_manifest.json"
+  ],
+  "parent_video": "3a95a4305de88fa9c73fa278aa9eb906712d10a6b8a8af9f489b2ccd8dd112c5",
+  "settings": {
+    "start": "0",
+    "end": "36.5",
+    "title": "Do atordoamento ao desfecho",
+    "hook": "Ganhei ou fui de base?",
+    "layout": "blur",
+    "mode": "editorial",
+    "id": "3a95a4305de88fa9c73fa278aa9eb906712d10a6b8a8af9f489b2ccd8dd112c5"
+  }
+}
