@@ -1,4 +1,4 @@
-"""V1.5: on-demand audit, backup, timing and authenticated downloads."""
+"""V1.6: on-demand audit, backup, timing and authenticated downloads."""
 import hashlib
 import io
 import json
@@ -164,7 +164,7 @@ class MaintenanceTest(unittest.TestCase):
                 self.assertEqual(err.exception.code,403);err.exception.close()
             with post('/maintenance-health',b'{}',{'X-Token':d.TOKEN}) as res:
                 health=json.load(res);self.assertEqual(health['database']['status'],'ok')
-                self.assertEqual(health['version'],'1.5')
+                self.assertEqual(health['version'],'1.6')
             body=urllib.parse.urlencode({'token':d.TOKEN}).encode()
             with post('/maintenance-backup',body,{'Content-Type':'application/x-www-form-urlencoded'}) as res:
                 self.assertEqual(res.headers['Content-Type'],'application/zip')

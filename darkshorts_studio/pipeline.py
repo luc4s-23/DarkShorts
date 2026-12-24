@@ -29,9 +29,9 @@ def main():
         if not video.is_file(): video=ROOT/'workspace'/'input'/'gameplays'/video
         video=video.resolve()
     if not video.is_file(): p.error('Video original nao encontrado: '+str(video))
-    out=ROOT/'workspace'/'pipeline_runs'/(a.queue_run_id or datetime.now().strftime('%Y-%m-%d_%H-%M-%S_%f__pipeline_v1.5')); out.mkdir(parents=True)
+    out=ROOT/'workspace'/'pipeline_runs'/(a.queue_run_id or datetime.now().strftime('%Y-%m-%d_%H-%M-%S_%f__pipeline_v1.6')); out.mkdir(parents=True)
     started=time.perf_counter()
-    report={'started_at':clock(),'version':'1.5','studio_version':'1.5','encoder_preference':a.encoder,'visual_style':a.visual_style,'video':str(video),'mode':a.mode,'quality':a.quality,'status':'running','stages':[],'final_manifests':[]}
+    report={'started_at':clock(),'version':'1.6','studio_version':'1.6','encoder_preference':a.encoder,'visual_style':a.visual_style,'video':str(video),'mode':a.mode,'quality':a.quality,'status':'running','stages':[],'final_manifests':[]}
     def save():
         tmp=out/'pipeline.tmp'; tmp.write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8'); tmp.replace(out/'pipeline_manifest.json')
     def run(script,args,expected):

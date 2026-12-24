@@ -668,7 +668,9 @@ class RevisionIntervalTest(unittest.TestCase):
     def test_edit_info_and_reedit_routes(self):
         import urllib.parse
         d=self.d
-        row={'id':'test','clip_id':'clip_001','file':'video.mp4'}
+        folder=tempfile.TemporaryDirectory();self.addCleanup(folder.cleanup)
+        video=Path(folder.name)/'video.mp4';video.write_bytes(b'fixture')
+        row={'id':'test','clip_id':'clip_001','file':'video.mp4','path':str(video)}
         plan={'title':'Título','hook':'Gancho'}
         clip={'duration_seconds':19.89999999}
         final={'videos':[{'clip_id':'clip_001','layout':'hibrido'}],'mode':'editorial'}

@@ -21,7 +21,7 @@ ASSET_RE = re.compile(r'[a-f0-9]{32}\.(?:png|jpg|jpeg|ttf|otf)', re.I)
 GIB = 1024**3
 STORAGE_BUCKETS = {'input':'Entradas e gameplays','analysis':'Análises e vídeos produzidos',
                    'pipeline_runs':'Relatórios de produção','exports':'Exportações',
-                   'visual_assets':'Fontes e imagens','reviews.sqlite3':'Banco de dados'}
+                   'visual_assets':'Fontes e imagens','thumbnails':'Miniaturas','reviews.sqlite3':'Banco de dados'}
 ISSUE_LIMIT=60
 
 
@@ -140,8 +140,10 @@ def valid_elapsed(value):
 def audit(work):
     """Only check durable output manifests/files, not removable analysis caches."""
     work=Path(work).resolve()
+    from . import shorts_library
+    deleted=shorts_library.read_deletions(work)
     issues=[]; issue_count=0
-    counts={'runs':0,'final_videos':0,'readable_finals':0,'export_lots':0,'export_items':0,'complete_exports':0,'invalid_manifests':0}
+    counts={'runs':0,'final_videos':0,'readable_finals':0,'deleted_finals':0,'export_lots':0,'export_items':0,'complete_exports':0,'invalid_manifests':0}
     recent=[];timed_total=0;legacy_total=0
     def issue(kind,where,reason):
         nonlocal issue_count
@@ -188,7 +190,10 @@ def audit(work):
                 if video.get('status')!='rendered':continue
                 counts['final_videos']+=1
                 try:
-                    p=protected_file(final.parent,final.parent/video['file'])
+                    candidate=final.parent/video['file']
+                    if candidate.parent==final.parent and shorts_library.was_removed(candidate,deleted):
+                        counts['deleted_finals']+=1;continue
+                    p=protected_file(final.parent,candidate)
                     if p.parent!=final.parent or p.suffix.lower()!='.mp4' or p.stat().st_size<=0:
                         raise ValueError('MP4 final ausente, vazio ou inválido')
                     counts['readable_finals']+=1

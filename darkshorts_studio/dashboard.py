@@ -1,8 +1,8 @@
-"""DarkShorts Studio V1.5 — local dashboard."""
+"""DarkShorts Studio V1.6 — local dashboard."""
 from .composer import hook_duration, plan_hook_duration
 from .encoder import EncoderSession, validate_mode, diagnose
 import sqlite3, shutil, re, os, uuid, math, time, zipfile, tempfile
-from . import maintenance
+from . import maintenance, shorts_library as library
 from datetime import datetime
 from contextlib import contextmanager, closing
 from urllib.parse import unquote, urlsplit
@@ -301,11 +301,12 @@ WEB = Path(__file__).resolve().parent / 'web'
 PAGE = (WEB/'index.html').read_text(encoding='utf-8').replace(
     '__DS_STYLES__', (WEB/'styles.css').read_text(encoding='utf-8')).replace(
     '__DS_SCRIPT__', (WEB/'app.js').read_text(encoding='utf-8'))
-def gallery_rows():
+def gallery_rows(include_deleted=False):
     rows=[]
     with database() as db:
         db.execute('CREATE TABLE IF NOT EXISTS reviews (id TEXT PRIMARY KEY, decision TEXT NOT NULL)')
         reviews=dict(db.execute('SELECT id,decision FROM reviews'))
+        deleted=library.deletion_records(db)
     for p in sorted((WORK/'pipeline_runs').glob('*/pipeline_manifest.json'),reverse=True):
         try: report=json.loads(p.read_text(encoding='utf-8-sig'))
         except (OSError,ValueError): continue
@@ -315,9 +316,13 @@ def gallery_rows():
                 data=json.loads(m.read_text(encoding='utf-8-sig'))
                 for v in data['videos']:
                     path=(m.parent/v['file']).resolve(); path.relative_to(m.parent)
-                    if v['status']!='rendered' or path.suffix.lower()!='.mp4' or not path.is_file(): continue
-                    key=hashlib.sha256(str(path).encode()).hexdigest()
-                    rows.append(dict(id=key,path=str(path),file=path.name,title=v.get('title',path.stem),run=p.parent.name,review=reviews.get(key,'Pendente'),manifest=str(m),clip_id=v['clip_id']))
+                    if v['status']!='rendered' or path.suffix.lower()!='.mp4': continue
+                    key=library.video_id(path)
+                    removed=library.was_removed(path,deleted) if key in deleted else False
+                    if not path.is_file() and not (include_deleted and removed):continue
+                    row=dict(id=key,path=str(path),file=path.name,title=v.get('title',path.stem),run=p.parent.name,review=reviews.get(key,'Pendente'),manifest=str(m),clip_id=v['clip_id'])
+                    if include_deleted:row.update(deleted=removed,deleted_at=deleted[key]['deleted_at'] if removed else None)
+                    rows.append(row)
             except (OSError,ValueError,KeyError,TypeError): continue
     return rows
 
@@ -397,10 +402,45 @@ def export_status(history=None):
                 stat.update(exported=True,package=pkg['package'])
     return statuses
 
-def gallery_with_exports():
+def gallery_with_exports(include_deleted=False):
     status=export_status()
     drafts=publication_drafts()
-    return [dict(row,publication_draft=row['id'] in drafts,**status.get(row['id'],{'exported':False,'publications':{}})) for row in gallery_rows()]
+    return [dict(row,publication_draft=row['id'] in drafts,**status.get(row['id'],{'exported':False,'publications':{}})) for row in (gallery_rows(include_deleted=True) if include_deleted else gallery_rows())]
+
+def delete_short(key,confirm=False):
+    if confirm is not True or not isinstance(key,str) or not re.fullmatch(VIDEO_ID_RE,key):
+        raise ValueError('Confirmação e identificador válidos são necessários')
+    if not EXPORT_LOCK.acquire(blocking=False):raise ValueError('Aguarde a exportação ou limpeza em andamento.')
+    try:
+        with LOCK,library.THUMB_LOCK:
+            if HARDWARE_TEST or job['status'] in BUSY:
+                raise ValueError('Aguarde a produção/revisão ativa terminar.')
+            row=next((r for r in gallery_rows() if r['id']==key),None)
+            if not row:raise ValueError('Short não encontrado ou já excluído.')
+            path=library.verified_final(WORK,row)
+            size=path.stat().st_size
+            # Commit the deletion intent before unlinking. In an interruption,
+            # existing files still appear normally; only an absent, matching
+            # path is considered intentionally removed.
+            with database() as db:
+                library.create_deletion_table(db)
+                db.execute("INSERT OR REPLACE INTO short_deletions VALUES (?,?,?,?,?,?,?)",
+                           (key,str(path),row['run'],row['title'],row['review'],now(),size))
+            try:path.unlink()
+            except OSError as e:
+                with database() as db:db.execute("DELETE FROM short_deletions WHERE video_id=?",(key,))
+                raise ValueError('Não foi possível excluir. Feche o player e tente novamente: '+str(e)) from e
+            library.remove_thumbnails(WORK,key)
+            return {'message':'Short final excluído. Histórico, originais e exportações preservados.','bytes':size}
+    finally:
+        EXPORT_LOCK.release()
+
+def deleted_short_history():
+    records=library.read_deletions(WORK)
+    # Never expose full machine paths. Use metadata, even if reports are absent.
+    return [{k:r[k] for k in ('id','run','title','review','deleted_at','size_bytes')}
+            | {'file':Path(r['path']).name} for r in sorted(records.values(),key=lambda r:r['deleted_at'],reverse=True)
+            if library.was_removed(r['path'],records)]
 
 def export_slug(text):
     text=unicodedata.normalize('NFKD',str(text)).encode('ascii','ignore').decode().lower()
@@ -642,7 +682,7 @@ def active_catalog():
             for name,p in files.items() if name in active]
 
 def collect_project_context():
-    gallery=gallery_with_exports()
+    gallery=gallery_with_exports(include_deleted=True)
     rows={}
     id_run={}
     for r in gallery:
@@ -721,8 +761,8 @@ def project_state(video,context,pending_names):
     rows,id_run,runs=context
     owned=project_runs(video,context)
     outputs={r['id']:r for k,_,_ in owned for r in rows.get(k,[])}
-    approved=[r for r in outputs.values() if r['review']=='Aprovado']
-    unresolved=sum(r['review'] not in ('Aprovado','Rejeitado') for r in outputs.values())
+    approved=[r for r in outputs.values() if r['review']=='Aprovado' and (not r.get('deleted') or r.get('exported'))]
+    unresolved=sum(not r.get('deleted') and r['review'] not in ('Aprovado','Rejeitado') for r in outputs.values())
     incomplete=False; exact=True; activity=[]
     for key,p,d in owned:
         try:activity.append(p.stat().st_mtime)
@@ -740,7 +780,8 @@ def project_state(video,context,pending_names):
                 for result in data['videos']:
                     if result.get('status')=='rendered':
                         path=(m.parent/result['file']).resolve()
-                        if not path.is_file() or hashlib.sha256(str(path).encode()).hexdigest() not in outputs:incomplete=True
+                        record=outputs.get(library.video_id(path))
+                        if not record or (not path.is_file() and not record.get('deleted')):incomplete=True
             except (OSError,ValueError,KeyError,TypeError):incomplete=True
     queued=video.name.casefold() in pending_names
     complete=bool(approved and any(d.get('status')=='completed' for _,_,d in owned) and not unresolved and not incomplete and all(r.get('exported') for r in approved) and not queued)
@@ -761,7 +802,7 @@ def project_state(video,context,pending_names):
     age_days=max(0,(time.time()-last)/86400)
     clean=complete and exact and all_posted and age_days>=CLEANUP_DAYS
     cleanup_reason=('Elegível' if clean else reason if not complete else 'Caminho de origem antigo ou diferente' if not exact else 'Aguardando registro de publicação' if not all_posted else f'Prazo: {CLEANUP_DAYS} dias após a última produção ou postagem')
-    return dict(name=video.name,shorts=len(outputs),approved=len(approved),pending=unresolved,complete=complete,queued=queued,reason=reason,
+    return dict(name=video.name,shorts=len(outputs),deleted=sum(bool(r.get('deleted')) for r in outputs.values()),approved=len(approved),pending=unresolved,complete=complete,queued=queued,reason=reason,
                 clean=clean,cleanup_reason=cleanup_reason,age_days=round(age_days,1)),owned
 
 def storage_snapshot(auto_archive=True,include_files=False):
@@ -937,7 +978,7 @@ def revision_interval(data,duration):
 def revision_worker(row,plan,clip,source,d,a,b):
     stamp=datetime.now().strftime('%Y-%m-%d_%H-%M-%S_%f__revisao_v1.3'); out=source.parent/'revisoes'/stamp; run=WORK/'pipeline_runs'/stamp
     started=time.perf_counter()
-    report=dict(started_at=maintenance.clock(),version='1.3',studio_version='1.5',encoder_preference=d.get('encoder','auto'),video=row['file'],status='running',final_manifests=[],parent_video=row['id'],settings=d)
+    report=dict(started_at=maintenance.clock(),version='1.3',studio_version='1.6',encoder_preference=d.get('encoder','auto'),video=row['file'],status='running',final_manifests=[],parent_video=row['id'],settings=d)
     def execute(args,expected=None):
         found=None
         with subprocess.Popen(args,cwd=ROOT,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,encoding='utf-8',errors='replace',env={**os.environ,'PYTHONIOENCODING':'utf-8'}) as proc:
@@ -1005,6 +1046,8 @@ class Handler(BaseHTTPRequestHandler):
         if urlsplit(self.path).path=='/edit-info': return self.edit_info()
         if urlsplit(self.path).path=='/edit-source': return self.edit_source()
         if self.path=='/gallery': self.send([{k:v for k,v in r.items() if k not in ('path','manifest')} for r in gallery_with_exports()])
+        elif self.path=='/deleted-shorts': self.send(deleted_short_history())
+        elif urlsplit(self.path).path=='/thumbnail': self.thumbnail()
         elif self.path=='/exports': self.send({'packages':export_history(),'platforms':PLATFORMS,'folder':str(WORK/'exports')})
         elif urlsplit(self.path).path=='/export-download': self.export_download()
         elif urlsplit(self.path).path=='/export-zip': self.export_zip()
@@ -1041,12 +1084,14 @@ class Handler(BaseHTTPRequestHandler):
                     return self.send({'message':'Não autorizado'},403)
             return self.maintenance_backup()
         if self.headers.get('X-Token')!=TOKEN: return self.send({'message':'Não autorizado'},403)
-        if self.path in ('/export','/publication','/publication-text','/open-export','/archive','/storage-setting','/cleanup'):
+        if self.path in ('/export','/publication','/publication-text','/open-export','/archive','/storage-setting','/cleanup','/delete-short'):
             try:
                 n=int(self.headers.get('Content-Length','0'))
                 if not 0<n<20000: raise ValueError('Pedido inválido')
                 data=json.loads(self.rfile.read(n).decode('utf-8'))
                 if not isinstance(data,dict): raise ValueError('Pedido inválido')
+                if self.path=='/delete-short':
+                    return self.send(delete_short(data.get('id'),data.get('confirm')))
                 if self.path=='/archive':
                     change_archive(data.get('video'),data.get('action'))
                     return self.send({'message':'Biblioteca atualizada.'})
@@ -1210,6 +1255,7 @@ class Handler(BaseHTTPRequestHandler):
                     if not re.fullmatch(r'[a-f0-9]{32}\.[a-z]+',name) or Path(name).suffix not in exts or not (WORK/'visual_assets'/name).is_file(): raise ValueError('Asset inválido')
             with LOCK:
                 if HARDWARE_TEST or job['status'] in BUSY: return self.send({'message':'Já existe uma operação ativa'},409)
+                if not Path(row['path']).is_file():return self.send({'message':'Short não está mais disponível'},409)
                 job.update(status='running',log=''); threading.Thread(target=revision_worker,args=(row,plan,clip,source,d,a,b),daemon=True).start()
             self.send({'message':'Reedição iniciada. Acompanhe em Execução e atualize a galeria ao concluir.'})
         except Exception as e: self.send({'message':str(e)},400)
@@ -1219,8 +1265,9 @@ class Handler(BaseHTTPRequestHandler):
             if not 0<n<4096: raise ValueError()
             d=parse_qs(self.rfile.read(n).decode()); key=d['id'][0]; decision=d['decision'][0]
             if decision not in ('Aprovado','Rejeitado','Pendente') or not any(r['id']==key for r in gallery_rows()): raise ValueError()
-            with LOCK, database() as db:
-                db.execute('INSERT OR REPLACE INTO reviews VALUES (?,?)',(key,decision))
+            with LOCK:
+                if not any(r['id']==key for r in gallery_rows()):raise ValueError()
+                with database() as db:db.execute('INSERT OR REPLACE INTO reviews VALUES (?,?)',(key,decision))
             self.send({'message':'Avaliação salva'})
         except (ValueError,KeyError,OSError,sqlite3.Error): self.send({'message':'Avaliação inválida'},400)
     def upload(self):
@@ -1307,6 +1354,20 @@ class Handler(BaseHTTPRequestHandler):
                 try: shutil.copyfileobj(f,self.wfile,1024**2)
                 except (OSError,ConnectionError): pass
         except (OSError,ValueError,KeyError,TypeError): return self.send({'message':'Arquivo de exportação indisponível'},404)
+    def thumbnail(self):
+        key=parse_qs(urlsplit(self.path).query).get('id',[''])[0]
+        try:
+            row=next((r for r in gallery_rows() if r['id']==key),None)
+            if not row:raise ValueError('Short indisponível')
+            path=library.thumbnail(WORK,row)
+            data=path.read_bytes()
+        except (OSError,ValueError,subprocess.SubprocessError):
+            return self.send({'message':'Miniatura indisponível'},404)
+        self.send_response(200);self.send_header('Content-Type','image/jpeg')
+        self.send_header('Content-Length',str(len(data)));self.send_header('Cache-Control','no-cache')
+        self.end_headers()
+        try:self.wfile.write(data)
+        except (OSError,ConnectionError):pass
     def media(self):
         key=parse_qs(urlsplit(self.path).query).get('id',[''])[0]
         row=next((r for r in gallery_rows() if r['id']==key),None)
@@ -1336,7 +1397,7 @@ def main():
     if sys.argv[1:2]==['--queue-child']:
         return queue_child()
     import argparse
-    parser=argparse.ArgumentParser(description='DarkShorts Studio V1.5')
+    parser=argparse.ArgumentParser(description='DarkShorts Studio V1.6')
     parser.add_argument('--doctor',action='store_true',help='Verificar dependências sem iniciar o painel')
     parser.add_argument('--no-browser',action='store_true',help='Não abrir o navegador automaticamente')
     args=parser.parse_args()

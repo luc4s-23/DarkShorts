@@ -58,3 +58,25 @@
 .maintenance-storage-row strong{text-align:right;font-size:12px;color:#b8c5dd}
 #maintenanceResults h3{margin-top:23px}
 @media(max-width:850px){.maintenance-grid{grid-template-columns:1fr}}
+
+/* V1.5.1 — bounded lists and sticky table headings */
+.scroll,.list-scroll{max-height:min(490px,60vh);overflow:auto;scrollbar-gutter:stable;border:1px solid #30394d;border-radius:8px}
+.scroll:focus-visible,.list-scroll:focus-visible{outline:2px solid #8b83ff;outline-offset:2px}
+.scroll table{min-width:600px;border-collapse:separate;border-spacing:0}
+.scroll th{position:sticky;top:0;z-index:1;background:#20283a;box-shadow:0 1px 0 #43516b}
+.scroll td,.scroll th{overflow-wrap:break-word}
+#queueSection table{min-width:850px}
+#storageSection table{min-width:880px}
+.timing-table{min-width:730px!important}
+.timing-table th:nth-child(2),.timing-table td:nth-child(2){min-width:112px;white-space:nowrap}
+.timing-table th:nth-child(3),.timing-table td:nth-child(3){min-width:105px}
+#galleryScroll{max-height:min(640px,70vh);padding:10px}
+.gallery{grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr))}
+.gallery video{display:block;height:clamp(175px,30vh,300px);object-fit:contain}
+.gallery-pagination{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0;color:#b9c5db;font-size:13px}
+.gallery-pagination button{margin:0;padding:7px 10px}
+#exportHistory{padding:0 10px;max-height:min(560px,65vh)}
+#deletedHistory{margin-top:16px}
+#deletedHistory summary{cursor:pointer;color:#b9c5db;margin-bottom:10px}
+#cleanupHistory{padding:12px 12px 12px 30px}
+aside{overflow-y:auto}

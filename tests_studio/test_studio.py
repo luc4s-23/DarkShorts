@@ -11,8 +11,8 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class StudioPackagingTest(unittest.TestCase):
     def test_page_assembled(self):
-        self.assertEqual(__version__, '1.5')
-        self.assertIn('V1.5', d.PAGE)
+        self.assertEqual(__version__, '1.6')
+        self.assertIn('V1.6', d.PAGE)
         self.assertIn('TOKEN_VALUE', d.PAGE)
         self.assertNotIn('__DS_STYLES__', d.PAGE)
         self.assertNotIn('__DS_SCRIPT__', d.PAGE)
