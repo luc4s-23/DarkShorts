@@ -1,0 +1,28 @@
+{
+  "version": "1.4",
+  "encoder_preference": "nvidia",
+  "visual_style": {
+    "accent": "#fbbf24",
+    "text_color": "#ffffff",
+    "background": "#202000",
+    "font_size": 53
+  },
+  "video": "D:\\Softwares\\Shorts\\fortnite-dark-channel-mvp\\DarkShorts\\workspace\\input\\gameplays\\Fortnite 2026.12.14 - 21.08.47.02.mp4",
+  "mode": "gameplay",
+  "quality": "strict",
+  "status": "no_clips",
+  "stages": [
+    {
+      "module": "detector",
+      "status": "ok",
+      "manifest": "D:\\Softwares\\Shorts\\fortnite-dark-channel-mvp\\DarkShorts\\workspace\\analysis\\Fortnite 2026.12.14 - 21.08.47.02\\run_20261221_161132\\analysis_manifest.json"
+    },
+    {
+      "module": "clip_selector_v1_3.py",
+      "status": "ok",
+      "manifest": "D:\\Softwares\\Shorts\\fortnite-dark-channel-mvp\\DarkShorts\\workspace\\analysis\\Fortnite 2026.12.14 - 21.08.47.02\\run_20261221_161132\\clips\\2026-12-21_16-11-33_027450__clipes_v1.3\\clips_manifest.json"
+    }
+  ],
+  "final_manifests": [],
+  "analysis_manifest": "D:\\Softwares\\Shorts\\fortnite-dark-channel-mvp\\DarkShorts\\workspace\\analysis\\Fortnite 2026.12.14 - 21.08.47.02\\run_20261221_161132\\analysis_manifest.json"
+}

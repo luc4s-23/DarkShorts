@@ -1,0 +1,20 @@
+{
+  "version": "1.2",
+  "visual_style": {
+    "accent": "#ff2025",
+    "text_color": "#ffffff",
+    "background": "#000000",
+    "font_size": 53
+  },
+  "video": "D:\\Softwares\\Shorts\\fortnite-dark-channel-mvp\\DarkShorts\\workspace\\input\\gameplays\\Fortnite 2026.12.14 - 17.32.45.01.mp4",
+  "mode": "editorial",
+  "quality": "balanced",
+  "status": "cancelled",
+  "stages": [
+    {
+      "module": "detector",
+      "status": "cancelled"
+    }
+  ],
+  "final_manifests": []
+}

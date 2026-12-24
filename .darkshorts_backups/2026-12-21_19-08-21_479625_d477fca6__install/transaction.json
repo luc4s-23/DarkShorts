@@ -1,0 +1,31 @@
+{
+  "action": "install",
+  "release": "1.1",
+  "state": "complete",
+  "entries": [
+    {
+      "path": "darkshorts_studio",
+      "had_old": true
+    },
+    {
+      "path": "tests_studio",
+      "had_old": true
+    },
+    {
+      "path": "INICIAR_DARKSHORTS.bat",
+      "had_old": true
+    },
+    {
+      "path": "TESTAR_DARKSHORTS.bat",
+      "had_old": true
+    },
+    {
+      "path": "LEIA-ME_V1.1.md",
+      "had_old": false
+    },
+    {
+      "path": "requirements_studio.txt",
+      "had_old": false
+    }
+  ]
+}

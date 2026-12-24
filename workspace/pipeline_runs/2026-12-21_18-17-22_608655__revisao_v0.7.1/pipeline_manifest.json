@@ -1,0 +1,27 @@
+{
+  "version": "0.7.1",
+  "studio_version": "1.0",
+  "encoder_preference": "auto",
+  "video": "clip_005__eliminacao__08m30s-08m49s__hibrido__9x16__editorial.mp4",
+  "status": "completed",
+  "final_manifests": [
+    "D:\\Softwares\\Shorts\\fortnite-dark-channel-mvp\\DarkShorts\\workspace\\analysis\\Fortnite 2026.12.21 - 17.48.11.06\\run_20261221_180346\\clips\\2026-12-21_18-06-49_625222__clipes_v1.3\\revisoes\\2026-12-21_18-17-22_608655__revisao_v0.7.1\\edicoes\\2026-12-21_18-17-22_810895__editor_v1.2\\finalizados\\2026-12-21_18-17-30_793100__composer_v1.3\\final_manifest.json"
+  ],
+  "parent_video": "cb1dffeb2ec15da9e5b3f994a2b69decfd799ed6bd9400ccca59c8543ce24c07",
+  "settings": {
+    "title": "Momento decisivo no Fortnite",
+    "hook": "Olha o desfecho dessa jogada!",
+    "layout": "hibrido",
+    "mode": "gameplay",
+    "encoder": "auto",
+    "accent": "#fbbf24",
+    "text_color": "#ffffff",
+    "background": "#101827",
+    "font_size": "48",
+    "id": "cb1dffeb2ec15da9e5b3f994a2b69decfd799ed6bd9400ccca59c8543ce24c07",
+    "trim_mode": "keep",
+    "start": 0.0,
+    "end": 18.983333,
+    "source_duration": 18.983333
+  }
+}

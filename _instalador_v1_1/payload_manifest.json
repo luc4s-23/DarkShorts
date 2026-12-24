@@ -1,0 +1,28 @@
+{
+  "version": "1.1",
+  "files": {
+    "INICIAR_DARKSHORTS.bat": "13b45af61a3466e1a23ee584bf65e9bedca34eb8a82328de9d9b5ee81652f856",
+    "LEIA-ME_V1.1.md": "926a08b04a4db7d4a651019b9c13b63a8ed1234b0188a0fb85b6dc9e6a823a7c",
+    "TESTAR_DARKSHORTS.bat": "7caabe8a773f65e150b8b0edd2a2b8a1040003adc3b2bb1718d06ef744141751",
+    "darkshorts/__init__.py": "39736fbe833667613e1aded51615f9553d2502dc53ea8a870b8460fd64d1c190",
+    "darkshorts/media.py": "7e7b6f8980322db54a61130fdc39bc4713d3ce7e262333c881ecb739a14139b1",
+    "darkshorts_studio/__init__.py": "4be717f27c71ae27d02521f9585d1f63b9c26db9d7b94c8402293808c820a7a9",
+    "darkshorts_studio/__main__.py": "4e1f8f1db6c128763c4fb7f78690f0d57c01bd786fe2ebd67d7b916687e5fecc",
+    "darkshorts_studio/clip_selector.py": "2c62009aa7bf0a73873610c5473333a65abd2a64f625b00906f2f45ff40ae43a",
+    "darkshorts_studio/composer.py": "adfb30dc9543932c00363424fcb7ee6ff97fed54ae498c975dba6d383e008933",
+    "darkshorts_studio/creative.py": "fce36d35fd213a7ea2f0faf3a09558634989ea875a3c42706267f6ee43ae07b5",
+    "darkshorts_studio/dashboard.py": "62fce91a5c3d514bb82d55af9f8573acbb6cb3afe0bb3b3c6c40a79d370d3de3",
+    "darkshorts_studio/doctor.py": "0e91bba85657186e867b156b3c60d1d87a596444ccfd76801c7bbaa7bb9a6a98",
+    "darkshorts_studio/editor.py": "2be8053ab61600c8ea11dc8e666f5e74c7f2270651e56b3e72a01b21a03ee74f",
+    "darkshorts_studio/encoder.py": "228d49f93174ae92f1e28005f77f08c5424dc768ee2160c86e0d56a07071b3eb",
+    "darkshorts_studio/paths.py": "f14f8a5f29b437ace108a566b67f958439246d79e190af268414d04f67e5c0bf",
+    "darkshorts_studio/pipeline.py": "25a3bee57bfcb48443c33f8146ccf0155e177c1217cf862fc550a6bc5c5315fa",
+    "darkshorts_studio/web/app.js": "d79bf39c9864edfefbf78203d6150e3df8a0ec7883a73be0f124f696eb24a2b3",
+    "darkshorts_studio/web/index.html": "a40a86965daddefa0e667d9720789f7a3164333828397a22d87091f4179078d3",
+    "darkshorts_studio/web/styles.css": "37213b8dcefc4a2457e93b78809c39e2b3dc2b9a2f63f6b44037992bb75739e9",
+    "requirements_studio.txt": "e36848f673847de9ea26fbde287f64d9f34bb0fe7b0546beeeb612148544c4d8",
+    "tests_studio/test_regression.py": "3bfcf7335ecaa0cd254c14717be3e5d730ea798183c3afdb28013e4c9bbbccef",
+    "tests_studio/test_studio.py": "5499d41396ebcec2cf6e2ef692fd6119abcea1e081dfa8c68ce957cff820811a",
+    "voice_engine.py": "2e21118a4bb388ae2b228a295fc4bfc80a198b06a180d9040a4aa7d1d733e14c"
+  }
+}

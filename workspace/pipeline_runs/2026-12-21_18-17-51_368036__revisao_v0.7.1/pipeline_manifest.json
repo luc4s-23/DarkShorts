@@ -1,0 +1,27 @@
+{
+  "version": "0.7.1",
+  "studio_version": "1.0",
+  "encoder_preference": "auto",
+  "video": "clip_008__combate__06m23s-07m28s__hibrido__9x16__editorial.mp4",
+  "status": "completed",
+  "final_manifests": [
+    "D:\\Softwares\\Shorts\\fortnite-dark-channel-mvp\\DarkShorts\\workspace\\analysis\\Fortnite 2026.12.21 - 17.48.11.06\\run_20261221_180346\\clips\\2026-12-21_18-06-49_625222__clipes_v1.3\\revisoes\\2026-12-21_18-17-51_368036__revisao_v0.7.1\\edicoes\\2026-12-21_18-17-52_534084__editor_v1.2\\finalizados\\2026-12-21_18-18-06_737712__composer_v1.3\\final_manifest.json"
+  ],
+  "parent_video": "5499788847cc263ad420cc796fac69dda6a9a563502923d765fc8e8b9153dd37",
+  "settings": {
+    "title": "No meio da partida",
+    "hook": "O que acontece nessa jogada?",
+    "layout": "hibrido",
+    "mode": "gameplay",
+    "encoder": "auto",
+    "accent": "#fbbf24",
+    "text_color": "#ffffff",
+    "background": "#101827",
+    "font_size": "48",
+    "id": "5499788847cc263ad420cc796fac69dda6a9a563502923d765fc8e8b9153dd37",
+    "trim_mode": "keep",
+    "start": 0.0,
+    "end": 65.733333,
+    "source_duration": 65.733333
+  }
+}

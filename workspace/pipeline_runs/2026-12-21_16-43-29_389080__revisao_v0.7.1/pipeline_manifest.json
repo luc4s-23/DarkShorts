@@ -1,0 +1,26 @@
+{
+  "version": "0.7.1",
+  "encoder_preference": "auto",
+  "video": "clip_001__sequencia__11m46s-12m05s__hibrido__9x16__editorial.mp4",
+  "status": "completed",
+  "final_manifests": [
+    "D:\\Softwares\\Shorts\\fortnite-dark-channel-mvp\\DarkShorts\\workspace\\analysis\\Fortnite 2026.12.14 - 20.44.51.01\\run_20261221_162221\\clips\\2026-12-21_16-24-01_000508__clipes_v1.3\\revisoes\\2026-12-21_16-43-29_389080__revisao_v0.7.1\\edicoes\\2026-12-21_16-43-29_516031__editor_v1.2\\finalizados\\2026-12-21_16-43-36_017370__composer_v1.3\\final_manifest.json"
+  ],
+  "parent_video": "604528c32258d1c839d948758ca46ec010e6ae395eafe3583a3a47a16fa3bbda",
+  "settings": {
+    "title": "Do atordoamento ao desfecho",
+    "hook": "Acho que ia pegar desprevinido kkkkkkkkkkkkkkkk",
+    "layout": "hibrido",
+    "mode": "editorial",
+    "encoder": "auto",
+    "accent": "#fbbf24",
+    "text_color": "#ffffff",
+    "background": "#202000",
+    "font_size": "53",
+    "id": "604528c32258d1c839d948758ca46ec010e6ae395eafe3583a3a47a16fa3bbda",
+    "trim_mode": "keep",
+    "start": 0.0,
+    "end": 19.483333,
+    "source_duration": 19.483333
+  }
+}

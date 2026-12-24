@@ -21,3 +21,5 @@ workspace/scripts/*
 !workspace/scripts/.gitkeep
 workspace/state/*
 !workspace/state/.gitkeep
+workspace/exports/
+*.mp4

@@ -1,0 +1,75 @@
+{
+  "version": "1.4",
+  "studio_version": "1.2",
+  "encoder_preference": "auto",
+  "visual_style": null,
+  "video": "D:\\Softwares\\Shorts\\fortnite-dark-channel-mvp\\DarkShorts\\workspace\\input\\gameplays\\Fortnite 2026.12.21 - 20.31.15.10.mp4",
+  "mode": "gameplay",
+  "quality": "balanced",
+  "status": "completed",
+  "stages": [
+    {
+      "module": "detector",
+      "status": "ok",
+      "quality_policy": "balanced",
+      "manifest": "D:\\Softwares\\Shorts\\fortnite-dark-channel-mvp\\DarkShorts\\workspace\\analysis\\Fortnite 2026.12.21 - 20.31.15.10\\2026-12-21_20-43-48__analise_v2.4\\analysis_manifest.json"
+    },
+    {
+      "module": "clip_selector",
+      "status": "ok",
+      "manifest": "D:\\Softwares\\Shorts\\fortnite-dark-channel-mvp\\DarkShorts\\workspace\\analysis\\Fortnite 2026.12.21 - 20.31.15.10\\2026-12-21_20-43-48__analise_v2.4\\clips\\2026-12-21_20-46-38_549534__clipes_v1.4\\clips_manifest.json"
+    },
+    {
+      "module": "creative",
+      "status": "ok",
+      "manifest": "D:\\Softwares\\Shorts\\fortnite-dark-channel-mvp\\DarkShorts\\workspace\\analysis\\Fortnite 2026.12.21 - 20.31.15.10\\2026-12-21_20-43-48__analise_v2.4\\clips\\2026-12-21_20-46-38_549534__clipes_v1.4\\criativo\\2026-12-21_20-46-56_050476__criativo_v1.0\\creative_manifest.json"
+    },
+    {
+      "module": "editor",
+      "status": "ok",
+      "manifest": "D:\\Softwares\\Shorts\\fortnite-dark-channel-mvp\\DarkShorts\\workspace\\analysis\\Fortnite 2026.12.21 - 20.31.15.10\\2026-12-21_20-43-48__analise_v2.4\\clips\\2026-12-21_20-46-38_549534__clipes_v1.4\\edicoes\\2026-12-21_20-46-56_189549__editor_v1.2\\edits_manifest.json"
+    },
+    {
+      "module": "composer",
+      "status": "ok",
+      "manifest": "D:\\Softwares\\Shorts\\fortnite-dark-channel-mvp\\DarkShorts\\workspace\\analysis\\Fortnite 2026.12.21 - 20.31.15.10\\2026-12-21_20-43-48__analise_v2.4\\clips\\2026-12-21_20-46-38_549534__clipes_v1.4\\edicoes\\2026-12-21_20-46-56_189549__editor_v1.2\\finalizados\\2026-12-21_20-47-10_294292__composer_v1.3\\final_manifest.json"
+    },
+    {
+      "module": "editor",
+      "status": "ok",
+      "manifest": "D:\\Softwares\\Shorts\\fortnite-dark-channel-mvp\\DarkShorts\\workspace\\analysis\\Fortnite 2026.12.21 - 20.31.15.10\\2026-12-21_20-43-48__analise_v2.4\\clips\\2026-12-21_20-46-38_549534__clipes_v1.4\\edicoes\\2026-12-21_20-47-10_479208__editor_v1.2\\edits_manifest.json"
+    },
+    {
+      "module": "composer",
+      "status": "ok",
+      "manifest": "D:\\Softwares\\Shorts\\fortnite-dark-channel-mvp\\DarkShorts\\workspace\\analysis\\Fortnite 2026.12.21 - 20.31.15.10\\2026-12-21_20-43-48__analise_v2.4\\clips\\2026-12-21_20-46-38_549534__clipes_v1.4\\edicoes\\2026-12-21_20-47-10_479208__editor_v1.2\\finalizados\\2026-12-21_20-47-18_062156__composer_v1.3\\final_manifest.json"
+    },
+    {
+      "module": "editor",
+      "status": "ok",
+      "manifest": "D:\\Softwares\\Shorts\\fortnite-dark-channel-mvp\\DarkShorts\\workspace\\analysis\\Fortnite 2026.12.21 - 20.31.15.10\\2026-12-21_20-43-48__analise_v2.4\\clips\\2026-12-21_20-46-38_549534__clipes_v1.4\\edicoes\\2026-12-21_20-47-18_230943__editor_v1.2\\edits_manifest.json"
+    },
+    {
+      "module": "composer",
+      "status": "ok",
+      "manifest": "D:\\Softwares\\Shorts\\fortnite-dark-channel-mvp\\DarkShorts\\workspace\\analysis\\Fortnite 2026.12.21 - 20.31.15.10\\2026-12-21_20-43-48__analise_v2.4\\clips\\2026-12-21_20-46-38_549534__clipes_v1.4\\edicoes\\2026-12-21_20-47-18_230943__editor_v1.2\\finalizados\\2026-12-21_20-47-25_307518__composer_v1.3\\final_manifest.json"
+    },
+    {
+      "module": "editor",
+      "status": "ok",
+      "manifest": "D:\\Softwares\\Shorts\\fortnite-dark-channel-mvp\\DarkShorts\\workspace\\analysis\\Fortnite 2026.12.21 - 20.31.15.10\\2026-12-21_20-43-48__analise_v2.4\\clips\\2026-12-21_20-46-38_549534__clipes_v1.4\\edicoes\\2026-12-21_20-47-25_464126__editor_v1.2\\edits_manifest.json"
+    },
+    {
+      "module": "composer",
+      "status": "ok",
+      "manifest": "D:\\Softwares\\Shorts\\fortnite-dark-channel-mvp\\DarkShorts\\workspace\\analysis\\Fortnite 2026.12.21 - 20.31.15.10\\2026-12-21_20-43-48__analise_v2.4\\clips\\2026-12-21_20-46-38_549534__clipes_v1.4\\edicoes\\2026-12-21_20-47-25_464126__editor_v1.2\\finalizados\\2026-12-21_20-47-32_335442__composer_v1.3\\final_manifest.json"
+    }
+  ],
+  "final_manifests": [
+    "D:\\Softwares\\Shorts\\fortnite-dark-channel-mvp\\DarkShorts\\workspace\\analysis\\Fortnite 2026.12.21 - 20.31.15.10\\2026-12-21_20-43-48__analise_v2.4\\clips\\2026-12-21_20-46-38_549534__clipes_v1.4\\edicoes\\2026-12-21_20-46-56_189549__editor_v1.2\\finalizados\\2026-12-21_20-47-10_294292__composer_v1.3\\final_manifest.json",
+    "D:\\Softwares\\Shorts\\fortnite-dark-channel-mvp\\DarkShorts\\workspace\\analysis\\Fortnite 2026.12.21 - 20.31.15.10\\2026-12-21_20-43-48__analise_v2.4\\clips\\2026-12-21_20-46-38_549534__clipes_v1.4\\edicoes\\2026-12-21_20-47-10_479208__editor_v1.2\\finalizados\\2026-12-21_20-47-18_062156__composer_v1.3\\final_manifest.json",
+    "D:\\Softwares\\Shorts\\fortnite-dark-channel-mvp\\DarkShorts\\workspace\\analysis\\Fortnite 2026.12.21 - 20.31.15.10\\2026-12-21_20-43-48__analise_v2.4\\clips\\2026-12-21_20-46-38_549534__clipes_v1.4\\edicoes\\2026-12-21_20-47-18_230943__editor_v1.2\\finalizados\\2026-12-21_20-47-25_307518__composer_v1.3\\final_manifest.json",
+    "D:\\Softwares\\Shorts\\fortnite-dark-channel-mvp\\DarkShorts\\workspace\\analysis\\Fortnite 2026.12.21 - 20.31.15.10\\2026-12-21_20-43-48__analise_v2.4\\clips\\2026-12-21_20-46-38_549534__clipes_v1.4\\edicoes\\2026-12-21_20-47-25_464126__editor_v1.2\\finalizados\\2026-12-21_20-47-32_335442__composer_v1.3\\final_manifest.json"
+  ],
+  "analysis_manifest": "D:\\Softwares\\Shorts\\fortnite-dark-channel-mvp\\DarkShorts\\workspace\\analysis\\Fortnite 2026.12.21 - 20.31.15.10\\2026-12-21_20-43-48__analise_v2.4\\analysis_manifest.json"
+}

@@ -1,0 +1,296 @@
+"""Isolated queue/export regression tests; never touches the real workspace."""
+from contextlib import closing
+import importlib.util
+import json
+import os
+from pathlib import Path
+import shutil
+import sqlite3
+import sys
+import tempfile
+import threading
+import time
+import unittest
+from unittest.mock import patch
+import urllib.request
+import urllib.error
+
+HERE=Path(__file__).resolve().parent
+STUB=r"""
+import argparse,json,subprocess,sys,time
+from pathlib import Path
+p=argparse.ArgumentParser()
+p.add_argument('--queue-run-id',required=True)
+p.add_argument('--kind',default='completed')
+a=p.parse_args()
+folder=Path('workspace/pipeline_runs')/a.queue_run_id
+folder.mkdir(parents=True)
+manifest=folder/'pipeline_manifest.json'
+data={'status':'running','video':'test.mp4','stages':[{'status':'running'}],'final_manifests':[]}
+def save(): manifest.write_text(json.dumps(data),encoding='utf-8')
+save()
+if a.kind=='long':
+    child=subprocess.Popen([sys.executable,'-u','-c',"import time; from pathlib import Path; p=Path('heartbeat');\nwhile True:\n p.write_text(str(time.time())); time.sleep(.1)"])
+    print('child started',flush=True)
+    child.wait()
+else:
+    data['status']=a.kind;data['stages'][0]['status']='ok';save()
+    print('Pipeline:',manifest.resolve(),flush=True)
+    sys.exit(1 if a.kind=='failed' else 0)
+"""
+
+class QueueTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp=tempfile.TemporaryDirectory()
+        self.root=Path(self.tmp.name)
+        shutil.copyfile(HERE/'dashboard_v0_5.py',self.root/'dashboard_v0_5.py')
+        (self.root/'pipeline_v1_2.py').write_text(STUB,encoding='utf-8')
+        (self.root/'workspace').mkdir()
+        spec=importlib.util.spec_from_file_location('test_dashboard',self.root/'dashboard_v0_5.py')
+        self.d=importlib.util.module_from_spec(spec);spec.loader.exec_module(self.d)
+        self.worker=None;self.server=None
+    def tearDown(self):
+        if self.d.ACTIVE:
+            try: self.d.queue_control('cancel',self.d.ACTIVE['id'])
+            except (ValueError,OSError): pass
+        if self.worker: self.worker.join(10)
+        if self.server: self.server.shutdown();self.server.server_close()
+        self.tmp.cleanup()
+    def task(self,kind='completed'):
+        return self.d.enqueue('test.mp4','preset',['--kind',kind])
+    def rows(self):
+        return {r['id']:r for r in self.d.queue_snapshot()[1]}
+    def run_one(self):
+        item=self.d.claim_task();self.assertIsNotNone(item)
+        self.d.worker(item[1],item[0],item[2]);return item[0]
+    def wait_for(self,predicate):
+        for _ in range(150):
+            if predicate(): return
+            time.sleep(.05)
+        self.fail('Tempo de espera excedido')
+    def test_migration_preserves_old_rows_and_reviews(self):
+        with closing(sqlite3.connect(self.d.WORK/'reviews.sqlite3')) as db, db:
+            db.execute("CREATE TABLE production_queue (id INTEGER PRIMARY KEY AUTOINCREMENT,video TEXT NOT NULL,preset TEXT NOT NULL,args TEXT NOT NULL,status TEXT NOT NULL,created TEXT NOT NULL,log TEXT NOT NULL DEFAULT '')")
+            db.execute("INSERT INTO production_queue VALUES (1,'old.mp4','old','[]','completed','old','old log')")
+            db.execute('CREATE TABLE reviews (id TEXT PRIMARY KEY,decision TEXT NOT NULL)')
+            db.execute("INSERT INTO reviews VALUES ('keep','Aprovado')")
+        self.assertEqual(self.rows()[1]['status'],'completed')
+        with self.d.queue_db() as db:
+            self.assertEqual(db.execute("SELECT decision FROM reviews").fetchone()[0],'Aprovado')
+            self.assertEqual(db.execute("SELECT log FROM production_queue").fetchone()[0],'old log')
+    def test_database_connections_closed_and_rollback(self):
+        with self.d.queue_db() as db:
+            db.execute("INSERT INTO queue_settings VALUES ('probe','committed')")
+        with self.assertRaises(sqlite3.ProgrammingError):
+            db.execute('SELECT 1')
+        with self.assertRaises(RuntimeError):
+            with self.d.database() as failed:
+                failed.execute("UPDATE queue_settings SET value='bad' WHERE key='probe'")
+                raise RuntimeError('rollback')
+        with self.assertRaises(sqlite3.ProgrammingError):
+            failed.execute('SELECT 1')
+        with self.d.database() as check:
+            self.assertEqual(check.execute("SELECT value FROM queue_settings WHERE key='probe'").fetchone()[0],'committed')
+        with self.assertRaises(sqlite3.ProgrammingError):
+            check.execute('SELECT 1')
+        # Keep references to closed connections while deleting the DB.
+        # Windows denies deletion if a connection still holds the file.
+        (self.d.WORK/'reviews.sqlite3').unlink()
+        self.assertFalse((self.d.WORK/'reviews.sqlite3').exists())
+
+    def test_pause_priority_cancel_retry(self):
+        a,b,c=self.task(),self.task(),self.task()
+        self.d.queue_control('pause')
+        self.assertTrue(self.d.queue_snapshot()[2])
+        self.assertIsNone(self.d.claim_task())
+        self.d.queue_control('prioritize',c)
+        self.d.queue_control('cancel',b)
+        self.d.queue_control('resume')
+        self.assertEqual(self.run_one(),c)
+        self.assertEqual(self.run_one(),a)
+        self.assertEqual(self.rows()[b]['status'],'cancelled')
+        self.d.queue_control('retry',b)
+        rows=self.rows();retry=max(rows)
+        self.assertEqual(rows[retry]['retry_of'],b)
+        self.assertEqual(self.run_one(),retry)
+        self.assertEqual(self.rows()[b]['status'],'cancelled')
+        with self.assertRaises(ValueError): self.d.queue_control('cancel',retry)
+    def test_cancel_before_spawn_and_recover(self):
+        a=self.task();item=self.d.claim_task()
+        self.d.queue_control('cancel',a)
+        self.d.worker(item[1],a,item[2])
+        self.assertEqual(self.rows()[a]['status'],'cancelled')
+        b=self.task();self.d.claim_task()
+        self.d.recover_queue()
+        self.assertEqual(self.rows()[b]['status'],'interrupted')
+        self.d.ACTIVE=None
+    def test_cancel_tree_preserves_output_and_pauses_next(self):
+        a,b=self.task('long'),self.task()
+        old=self.root/'workspace'/'old.mp4';old.write_bytes(b'keep')
+        item=self.d.claim_task()
+        self.worker=threading.Thread(target=self.d.worker,args=(item[1],a,item[2]))
+        self.worker.start()
+        heartbeat=self.root/'heartbeat'
+        self.wait_for(heartbeat.exists)
+        self.d.queue_control('pause')
+        self.assertEqual(self.rows()[a]['status'],'running')
+        self.d.queue_control('cancel',a)
+        self.worker.join(10);self.assertFalse(self.worker.is_alive())
+        old_heartbeat=heartbeat.read_text()
+        time.sleep(.5);self.assertEqual(heartbeat.read_text(),old_heartbeat)
+        self.assertEqual(old.read_bytes(),b'keep')
+        self.assertEqual(self.rows()[a]['status'],'cancelled')
+        self.assertEqual(self.rows()[b]['status'],'queued')
+        report=json.loads(self.d.report_path(item[2]).read_text())
+        self.assertEqual(report['status'],'cancelled')
+        self.assertEqual(report['stages'][0]['status'],'cancelled')
+        self.assertIsNone(self.d.claim_task())
+        self.d.queue_control('resume');self.assertEqual(self.run_one(),b)
+    def test_no_clips_and_failed_retry(self):
+        a=self.task('no_clips');b=self.task('failed')
+        self.run_one();self.run_one()
+        self.assertEqual(self.rows()[a]['status'],'no_clips')
+        self.assertEqual(self.rows()[b]['status'],'failed')
+        self.d.queue_control('retry',b)
+        self.assertEqual(self.rows()[max(self.rows())]['retry_of'],b)
+    def test_http_routes_and_token(self):
+        self.server=self.d.ThreadingHTTPServer(('127.0.0.1',0),self.d.Handler)
+        threading.Thread(target=self.server.serve_forever,daemon=True).start()
+        base='http://127.0.0.1:'+str(self.server.server_port)
+        def post(data,token=True):
+            req=urllib.request.Request(base+'/queue-action',data=data.encode(),headers={'X-Token':self.d.TOKEN if token else 'bad'})
+            return urllib.request.urlopen(req)
+        with self.assertRaises(urllib.error.HTTPError) as err: post('action=pause',False)
+        try: self.assertEqual(err.exception.code,403)
+        finally: err.exception.close()
+        a=self.task()
+        with post('action=pause') as r: self.assertEqual(r.status,200)
+        with post(f'action=cancel&id={a}') as r: self.assertEqual(r.status,200)
+        with urllib.request.urlopen(base+'/state') as r: state=json.load(r)
+        self.assertTrue(state['queue_paused']);self.assertEqual(state['queue'][0]['status'],'cancelled')
+        with urllib.request.urlopen(base+f'/queue-log?id={a}') as r: self.assertIn('Cancelada',json.load(r)['log'])
+
+class ExportTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp=tempfile.TemporaryDirectory()
+        self.root=Path(self.tmp.name)
+        shutil.copyfile(HERE/'dashboard_v0_5.py',self.root/'dashboard_v0_5.py')
+        spec=importlib.util.spec_from_file_location('export_dashboard',self.root/'dashboard_v0_5.py')
+        self.d=importlib.util.module_from_spec(spec);spec.loader.exec_module(self.d)
+        self.d.WORK.mkdir()
+        self.server=None
+        self.a=self.fixture('one','Aprovado')
+        self.b=self.fixture('two','Pendente')
+        self.c=self.fixture('three','Rejeitado')
+    def tearDown(self):
+        if self.server:
+            self.server.shutdown();self.server.server_close()
+        self.tmp.cleanup()
+    def fixture(self,name,decision,with_plan=True):
+        folder=self.d.WORK/'analysis'/name;folder.mkdir(parents=True)
+        mp4=folder/'video.mp4';mp4.write_bytes((name+' MP4 fixture').encode())
+        plan=folder/'creative_manifest.json'
+        if with_plan:
+            self.d.write_json(plan,{'plans':[{'clip_id':'clip_001','title':'Ação: '+name+' / ?','description':'Descrição '+name,'hashtags':['#Fortnite','#Shorts'],'hook':'Veja!'}]})
+        final=folder/'final_manifest.json';self.d.write_json(final,{'creative':str(plan),'videos':[{'file':mp4.name,'title':'fallback '+name,'clip_id':'clip_001','status':'rendered'}]})
+        run=self.d.WORK/'pipeline_runs'/name;run.mkdir(parents=True);self.d.write_json(run/'pipeline_manifest.json',{'video':name,'status':'completed','final_manifests':[str(final)]})
+        row=next(r for r in self.d.gallery_rows() if r['run']==name)
+        with self.d.database() as db: db.execute('INSERT INTO reviews VALUES (?,?)',(row['id'],decision))
+        return row['id']
+    def get_rows(self):return {r['id']:r for r in self.d.gallery_with_exports()}
+    def approve(self,key):
+        with self.d.LOCK,self.d.database() as db: db.execute("UPDATE reviews SET decision='Aprovado' WHERE id=?",(key,))
+    def test_batch_copy_and_metadata(self):
+        self.approve(self.b)
+        before=self.get_rows(); originals={k:Path(before[k]['path']).read_bytes() for k in (self.a,self.b)}
+        manifest=self.d.export_batch([self.a,self.b])
+        folder=self.d.WORK/'exports'/manifest['package']
+        for k,item in zip((self.a,self.b),manifest['items']):
+            self.assertEqual(item['video_id'],k)
+            self.assertEqual((folder/item['video_file']).read_bytes(),originals[k])
+            self.assertEqual(Path(before[k]['path']).read_bytes(),originals[k])
+            txt=(folder/item['text_file']).read_text(encoding='utf-8-sig')
+            self.assertIn('#Fortnite #Shorts',txt);self.assertIn('Descrição',txt);self.assertIn('Ação:',txt)
+            self.assertTrue(self.get_rows()[k]['exported'])
+        self.assertFalse(self.get_rows()[self.c]['exported'])
+        self.assertEqual(self.d.read_json(folder/'export_manifest.json'),manifest)
+    def test_reject_unapproved_duplicate_and_invalid(self):
+        for invalid in ([self.a,self.b],[self.c],['../bad'],[],['f'*64]):
+            with self.assertRaises(ValueError): self.d.export_batch(invalid)
+        self.assertEqual(self.d.export_history(),[])
+        self.d.export_batch([self.a,self.a])
+        with self.assertRaises(ValueError):self.d.export_batch([self.a])
+        self.assertEqual(len(self.d.export_history()),1)
+        self.assertEqual(self.d.export_history()[0]['count'],1)
+    def test_missing_copy_allows_new_export_without_overwrite(self):
+        pkg=self.d.export_batch([self.a]);item=pkg['items'][0]
+        old=self.d.WORK/'exports'/pkg['package']
+        (old/item['video_file']).unlink()
+        self.assertFalse(self.get_rows()[self.a]['exported'])
+        new=self.d.export_batch([self.a])
+        self.assertNotEqual(new['package'],pkg['package'])
+        self.assertTrue((old/'export_manifest.json').exists())
+        self.assertTrue(self.get_rows()[self.a]['exported'])
+        self.assertEqual(len(self.d.export_history()),2)
+    def test_failed_copy_or_revoked_approval_no_partial_package(self):
+        with patch.object(self.d.shutil,'copy2',side_effect=OSError('test failure')):
+            with self.assertRaises(OSError): self.d.export_batch([self.a])
+        self.assertEqual(list((self.d.WORK/'exports').iterdir()),[])
+        original=self.d.shutil.copy2
+        def revoke(*args):
+            result=original(*args)
+            with self.d.database() as db:db.execute("UPDATE reviews SET decision='Rejeitado' WHERE id=?",(self.a,))
+            return result
+        with patch.object(self.d.shutil,'copy2',side_effect=revoke):
+            with self.assertRaises(ValueError):self.d.export_batch([self.a])
+        self.assertEqual(list((self.d.WORK/'exports').iterdir()),[])
+        self.approve(self.a);self.d.export_batch([self.a])
+    def test_publication_independent_and_persistent(self):
+        self.d.export_batch([self.a])
+        self.d.set_publication(self.a,'YouTube',True)
+        self.d.set_publication(self.a,'TikTok',True)
+        first=self.d.publication_rows()[self.a]['YouTube']
+        self.d.set_publication(self.a,'YouTube',True)
+        self.assertEqual(self.d.publication_rows()[self.a]['YouTube'],first)
+        # Import a fresh module instance to simulate restart.
+        spec=importlib.util.spec_from_file_location('export_dashboard_again',self.root/'dashboard_v0_5.py')
+        other=importlib.util.module_from_spec(spec);spec.loader.exec_module(other)
+        self.assertEqual(set(other.publication_rows()[self.a]),{'YouTube','TikTok'})
+        other.set_publication(self.a,'YouTube',False)
+        self.assertEqual(set(other.publication_rows()[self.a]),{'TikTok'})
+        with self.assertRaises(ValueError):other.set_publication(self.b,'YouTube',True)
+        with self.assertRaises(ValueError):other.set_publication(self.a,'INVALID',True)
+    def test_fallback_title_and_no_made_up_tags(self):
+        key=self.fixture('old','Aprovado',False)
+        pkg=self.d.export_batch([key])
+        self.assertEqual(pkg['items'][0]['title'],'fallback old')
+        self.assertEqual(pkg['items'][0]['hashtags'],[])
+    def test_download_routes_token_and_path_safety(self):
+        self.server=self.d.ThreadingHTTPServer(('127.0.0.1',0),self.d.Handler)
+        threading.Thread(target=self.server.serve_forever,daemon=True).start()
+        base='http://127.0.0.1:'+str(self.server.server_port)
+        def post(path,data,token=True):
+            req=urllib.request.Request(base+path,data=json.dumps(data).encode(),headers={'X-Token':self.d.TOKEN if token else 'wrong','Content-Type':'application/json'})
+            return urllib.request.urlopen(req)
+        def expect_error(fn,code):
+            with self.assertRaises(urllib.error.HTTPError) as err:fn()
+            try:self.assertEqual(err.exception.code,code)
+            finally:err.exception.close()
+        expect_error(lambda:post('/export',{'ids':[self.a]},False),403)
+        expect_error(lambda:post('/export',{'ids':[self.b]}),409)
+        with post('/export',{'ids':[self.a]}) as r: pkg=json.load(r)['package']
+        with urllib.request.urlopen(base+'/exports') as r:
+            rows=json.load(r);self.assertEqual(rows['packages'][0]['package'],pkg)
+        with urllib.request.urlopen(base+'/export-download?package='+pkg+'&id='+self.a+'&kind=video') as r:
+            self.assertIn('attachment',r.headers['Content-Disposition'])
+            self.assertEqual(r.read(),Path(self.get_rows()[self.a]['path']).read_bytes())
+        expect_error(lambda:urllib.request.urlopen(base+'/export-download?package=..&kind=manifest'),404)
+        expect_error(lambda:urllib.request.urlopen(base+'/export-download?package='+pkg+'&id='+self.b+'&kind=video'),404)
+        with post('/publication',{'id':self.a,'platform':'Instagram','published':True}) as r:self.assertEqual(r.status,200)
+        self.assertIn('Instagram',self.get_rows()[self.a]['publications'])
+        manifest=self.d.WORK/'exports'/pkg/'export_manifest.json'
+        data=self.d.read_json(manifest);data['items'][0]['video_file']='../outside.mp4';self.d.write_json(manifest,data)
+        expect_error(lambda:urllib.request.urlopen(base+'/export-download?package='+pkg+'&id='+self.a+'&kind=video'),404)
+
+if __name__=='__main__':unittest.main(verbosity=2)
+

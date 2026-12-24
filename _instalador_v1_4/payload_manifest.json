@@ -1,0 +1,33 @@
+{
+  "version": "1.4",
+  "files": {
+    "INICIAR_DARKSHORTS.bat": "13b45af61a3466e1a23ee584bf65e9bedca34eb8a82328de9d9b5ee81652f856",
+    "LEIA-ME_V1.4.md": "6ba89f843b7303830331d1f7f5bac7c4023675ef4894dd97216841304cf3ce98",
+    "TESTAR_DARKSHORTS.bat": "7caabe8a773f65e150b8b0edd2a2b8a1040003adc3b2bb1718d06ef744141751",
+    "darkshorts/__init__.py": "39736fbe833667613e1aded51615f9553d2502dc53ea8a870b8460fd64d1c190",
+    "darkshorts/media.py": "7e7b6f8980322db54a61130fdc39bc4713d3ce7e262333c881ecb739a14139b1",
+    "darkshorts_studio/__init__.py": "7cd88fe982dcf8612f0625eedb70008aa026d12a25a0926c89a7be17c2fc10ab",
+    "darkshorts_studio/__main__.py": "4e1f8f1db6c128763c4fb7f78690f0d57c01bd786fe2ebd67d7b916687e5fecc",
+    "darkshorts_studio/clip_selector.py": "b9947409e59f61f3edee47b772422da73df2fb09b066fbe824179fdc04b8c290",
+    "darkshorts_studio/composer.py": "4f269e28f8a1c882e6825761dc36c42b034032d952b1d1a6aaa56b6513d83342",
+    "darkshorts_studio/creative.py": "4522c8e7e2bc70fb88d6b8a2013df5e39b472a6eaad269f8a78bb4a25500b5a3",
+    "darkshorts_studio/dashboard.py": "6e7bde7908d93839f96c9fa5e04c76162f190ffa5df5c91ec61a7c3cebe4f973",
+    "darkshorts_studio/detector.py": "3a3364927b0dc56456a76e2a172d19519714d44482db40701d9bebef319bd359",
+    "darkshorts_studio/doctor.py": "11f71c210f7e8ac21bded11db22665a4a552f8da2d9d76de0c0cc3a4618cb1b6",
+    "darkshorts_studio/editor.py": "2be8053ab61600c8ea11dc8e666f5e74c7f2270651e56b3e72a01b21a03ee74f",
+    "darkshorts_studio/encoder.py": "228d49f93174ae92f1e28005f77f08c5424dc768ee2160c86e0d56a07071b3eb",
+    "darkshorts_studio/legacy_selector.py": "2c62009aa7bf0a73873610c5473333a65abd2a64f625b00906f2f45ff40ae43a",
+    "darkshorts_studio/paths.py": "f14f8a5f29b437ace108a566b67f958439246d79e190af268414d04f67e5c0bf",
+    "darkshorts_studio/pipeline.py": "4296065c488426847103dc280a8043c9b077dadffb37e123ae8b27b47cf75992",
+    "darkshorts_studio/quality.py": "e676d96cc747dc3bdefea2ab89973e7dc9dc1e30c4b397f470c0f8f07469ddd6",
+    "darkshorts_studio/web/app.js": "6f13dc876307738605f94bec87c589f8498ba042d7564f477fc824c6f92ed3f2",
+    "darkshorts_studio/web/index.html": "e33ca392d7f97e59460650b058b3b070bcbd23fb1793d3b9be684c6f757daf92",
+    "darkshorts_studio/web/styles.css": "7afde1a213378f622c470b05993c318637eb6a2af78e2c4cc08e824dc1441a7f",
+    "requirements_studio.txt": "e36848f673847de9ea26fbde287f64d9f34bb0fe7b0546beeeb612148544c4d8",
+    "tests_studio/test_editor_v13.py": "09b931da6a2be21bd04eab0d8c4987125a57b2d43ff9b646fd7571220e9c5a83",
+    "tests_studio/test_quality_v12.py": "b3c5af2b9f5c2154fc271aab95a140b9577a054ce912416845d85fcbd68dd396",
+    "tests_studio/test_regression.py": "cc75976b941c0c95b8d95f80fbf868799dda9548dd0ce58352e94543692427da",
+    "tests_studio/test_studio.py": "2cae6df0caf8eaa29e743921ddb3aa1df3bbbf1a3537c2cc7e6f4df8c18cbb36",
+    "voice_engine.py": "2e21118a4bb388ae2b228a295fc4bfc80a198b06a180d9040a4aa7d1d733e14c"
+  }
+}
